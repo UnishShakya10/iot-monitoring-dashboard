@@ -6,6 +6,8 @@ import Devices from './pages/Devices'
 import DeviceDetail from './pages/DeviceDetail'
 import Gateway from './pages/Gateway'
 import Settings from './pages/Settings'
+import Login from './pages/Login'
+import Signup from './pages/Signup'
 
 async function getJson(url) {
   const response = await fetch(url)
@@ -78,6 +80,14 @@ function App() {
 
   return (
     <Routes>
+
+      {/* {authentication pages} */}
+
+       <Route path="/login" element={<Login />} />
+       <Route path="/signup" element={<Signup/>}/>
+
+
+      {/* Dashboard Routes */}
       <Route element={<Layout />}>
         <Route
           index

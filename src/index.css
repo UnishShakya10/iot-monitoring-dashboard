@@ -1,0 +1,13 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy: #0B1120;
+  --color-panel: #111827;
+  --color-card: #172235;
+  --color-line: #263449;
+  --font-sans: "Inter", sans-serif;
+}
+
+body {
+  background-color: #0B1120;
+}

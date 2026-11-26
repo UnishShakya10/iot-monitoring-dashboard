@@ -1,0 +1,10 @@
+[
+  { "id": 1, "name": "Living Room Light", "type": "light", "room": "Living Room", "online": true, "isOn": true, "brightness": 80, "temperature": 24.1, "humidity": 56, "lastUpdated": "2026-11-26T14:01:00+05:45" },
+  { "id": 2, "name": "Bedroom Light", "type": "light", "room": "Bedroom", "online": true, "isOn": false, "brightness": 40, "temperature": 23.2, "humidity": 58, "lastUpdated": "2026-11-26T14:00:00+05:45" },
+  { "id": 3, "name": "Kitchen Light", "type": "light", "room": "Kitchen", "online": false, "isOn": false, "brightness": 0, "temperature": 25.0, "humidity": 52, "lastUpdated": "2026-11-26T09:12:00+05:45" },
+  { "id": 4, "name": "Living Room Shade", "type": "shade", "room": "Living Room", "online": true, "position": 60, "temperature": 24.3, "humidity": 55, "lastUpdated": "2026-11-26T13:58:00+05:45" },
+  { "id": 5, "name": "Bedroom Shade", "type": "shade", "room": "Bedroom", "online": true, "position": 0, "temperature": 23.0, "humidity": 59, "lastUpdated": "2026-11-26T13:59:00+05:45" },
+  { "id": 6, "name": "Temperature Sensor", "type": "sensor", "room": "Living Room", "online": true, "value": "24°C", "temperature": 24.4, "humidity": 56, "lastUpdated": "2026-11-26T14:02:00+05:45" },
+  { "id": 7, "name": "Motion Sensor", "type": "sensor", "room": "Hallway", "online": false, "value": "No motion", "temperature": 22.8, "humidity": 50, "lastUpdated": "2026-11-25T22:40:00+05:45" },
+  { "id": 8, "name": "Humidity Sensor", "type": "sensor", "room": "Bathroom", "online": true, "value": "78%", "temperature": 26.1, "humidity": 78, "lastUpdated": "2026-11-26T14:02:00+05:45" }
+]

@@ -1,0 +1,6 @@
+[
+  { "id": 1, "level": "danger", "message": "Kitchen Light went offline", "device": "Kitchen Light", "time": "2026-11-26T09:12:00+05:45", "resolved": false },
+  { "id": 2, "level": "danger", "message": "Motion Sensor lost connection", "device": "Motion Sensor", "time": "2026-11-25T22:40:00+05:45", "resolved": false },
+  { "id": 3, "level": "warning", "message": "High humidity detected: 78%", "device": "Humidity Sensor", "time": "2026-11-26T13:45:00+05:45", "resolved": false },
+  { "id": 4, "level": "info", "message": "Gateway firmware updated to v2.4.1", "device": "Home Gateway Pro", "time": "2026-11-25T18:00:00+05:45", "resolved": true }
+]

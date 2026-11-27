@@ -1,0 +1,27 @@
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Device {
+  id        Int         @id @default(autoincrement())
+  name      String
+  location  String
+  status    String      @default("offline")
+  telemetry Telemetry[]
+}
+
+model Telemetry {
+  id          Int      @id @default(autoincrement())
+  deviceId    Int
+  temperature Float
+  humidity    Float
+  createdAt   DateTime @default(now())
+
+  device Device @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+}

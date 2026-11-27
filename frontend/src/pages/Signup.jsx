@@ -193,7 +193,7 @@ function Signup() {
           <p className="text-sm text-gray-400 text-center mt-7">
             Already have an account?{' '}
             <Link to="/login" className="text-blue-400 hover:text-blue-300 font-medium">
-              Sign in
+              Login
             </Link>
           </p>
         </section>

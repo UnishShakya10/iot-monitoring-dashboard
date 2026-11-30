@@ -1,0 +1,352 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy: #0B1120;
+  --color-panel: #111827;
+  --color-card: #172235;
+  --color-line: #263449;
+  --font-sans: "Inter", sans-serif;
+}
+
+body {
+  background-color: #0B1120;
+}
+
+@keyframes device-running-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(103, 232, 249, 0.4);
+  }
+  60% {
+    box-shadow: 0 0 0 5px rgba(103, 232, 249, 0);
+  }
+}
+
+.device-running-pulse {
+  animation: device-running-pulse 1.8s ease-out infinite;
+}
+
+@keyframes ac-atmosphere-breathe {
+  0%,
+  100% {
+    opacity: 0.23;
+  }
+  50% {
+    opacity: 0.42;
+  }
+}
+
+.ac-atmosphere {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.08;
+  transition: opacity 500ms ease;
+}
+
+.ac-atmosphere-active {
+  animation: ac-atmosphere-breathe 5s ease-in-out infinite;
+}
+
+.ac-climate-field {
+  position: relative;
+  z-index: 1;
+  min-height: 290px;
+  flex: 1;
+  margin: 0 12px 4px;
+  overflow: hidden;
+  border: 1px solid rgba(148, 163, 184, 0.08);
+  border-radius: 20px;
+  background: linear-gradient(180deg, #18222e, #151e29);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.02);
+}
+
+.ac-vent-shell {
+  transition: filter 500ms ease;
+}
+
+.ac-vent-active {
+  filter: drop-shadow(0 0 9px color-mix(in srgb, var(--air-color) 50%, transparent));
+}
+
+.ac-vent-louver-moving {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ac-vent-sweep var(--vent-duration, 1.7s) ease-in-out infinite alternate;
+}
+
+@keyframes ac-vent-sweep {
+  from {
+    transform: rotate(-2deg);
+  }
+  to {
+    transform: rotate(3deg);
+  }
+}
+
+.ac-field-stream {
+  opacity: 0;
+  transition: opacity 550ms ease;
+}
+
+.ac-vortex-orbit {
+  opacity: 0.1;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 500ms ease;
+}
+
+.ac-vortex-active .ac-vortex-orbit {
+  opacity: 0.68;
+  animation: ac-vortex-rotation var(--vortex-duration, 28s) linear infinite;
+}
+
+.ac-vortex-active .ac-vortex-orbit-two {
+  animation-duration: var(--vortex-reverse-duration, 20s);
+  animation-direction: reverse;
+}
+
+.ac-vortex-active .ac-vortex-orbit-three {
+  animation-duration: var(--vortex-inner-duration, 14s);
+}
+
+@keyframes ac-vortex-rotation {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ac-flow-field-active .ac-field-stream {
+  opacity: var(--stream-opacity);
+  animation: ac-field-drift var(--air-duration, 4s) linear infinite;
+}
+
+@keyframes ac-field-drift {
+  to {
+    stroke-dashoffset: -36;
+  }
+}
+
+@keyframes simulator-engine-ignite {
+  0% {
+    opacity: 0.3;
+    transform: scale(0.58);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes simulator-engine-shutdown {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  40% {
+    opacity: 0.45;
+    transform: scale(0.78);
+  }
+  75% {
+    opacity: 0.85;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes simulator-orbit-expand {
+  0% {
+    opacity: 0;
+    transform: scale(0.62);
+  }
+  18% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.38);
+  }
+}
+
+@keyframes simulator-orbit-collapse {
+  0% {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.45);
+  }
+}
+
+@keyframes simulator-housing-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes simulator-rotor-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes simulator-rotor-ignite {
+  0% {
+    opacity: 0.35;
+    transform: rotate(-35deg) scale(0.6);
+  }
+  70% {
+    opacity: 1;
+    transform: rotate(575deg) scale(1.12);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(720deg) scale(1);
+  }
+}
+
+@keyframes simulator-rotor-shutdown {
+  0% {
+    transform: rotate(0deg);
+  }
+  45% {
+    transform: rotate(235deg);
+  }
+  75% {
+    transform: rotate(325deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.simulator-engine {
+  position: relative;
+  display: grid;
+  width: 9.5rem;
+  height: 9.5rem;
+  flex: none;
+  place-items: center;
+  isolation: isolate;
+}
+
+.simulator-engine::before,
+.simulator-engine::after {
+  position: absolute;
+  inset: 0.5rem;
+  border: 1px solid rgba(34, 211, 238, 0.18);
+  border-radius: 9999px;
+  content: '';
+  transition: border-color 400ms ease, box-shadow 400ms ease;
+}
+
+.simulator-engine::before {
+  box-shadow: inset 0 0 28px rgba(34, 211, 238, 0.05);
+}
+
+.simulator-engine::after {
+  inset: 1.15rem;
+  border-style: dashed;
+  border-color: rgba(148, 163, 184, 0.28);
+}
+
+.simulator-engine-running::before {
+  border-color: rgba(34, 211, 238, 0.55);
+  box-shadow:
+    inset 0 0 32px rgba(34, 211, 238, 0.14),
+    0 0 28px rgba(34, 211, 238, 0.14);
+}
+
+.simulator-engine-running::after {
+  border-color: rgba(34, 211, 238, 0.55);
+  animation: simulator-housing-spin 12s linear infinite;
+}
+
+.simulator-engine-start {
+  animation: simulator-engine-ignite 1.1s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.simulator-engine-stop {
+  animation: simulator-engine-shutdown 1.1s ease-in-out;
+}
+
+.simulator-engine-core {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: 6rem;
+  height: 6rem;
+  place-items: center;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 30%, #263b51, #111b2a 72%);
+  box-shadow: inset 0 0 22px rgba(148, 163, 184, 0.08);
+  transition: border-color 400ms ease, box-shadow 400ms ease;
+}
+
+.simulator-engine-running .simulator-engine-core {
+  border-color: rgba(103, 232, 249, 0.7);
+  box-shadow:
+    inset 0 0 26px rgba(34, 211, 238, 0.2),
+    0 0 36px rgba(34, 211, 238, 0.28);
+}
+
+.simulator-engine-orbit {
+  position: absolute;
+  inset: 0.3rem;
+  z-index: -1;
+  border: 2px solid rgba(103, 232, 249, 0.7);
+  border-radius: 9999px;
+  pointer-events: none;
+}
+
+.simulator-orbit-running {
+  animation: simulator-orbit-expand 2.4s ease-out infinite;
+}
+
+.simulator-orbit-delayed {
+  animation-delay: 1.2s;
+}
+
+.simulator-orbit-stopping {
+  animation: simulator-orbit-collapse 1.1s ease-in forwards;
+}
+
+.simulator-rotor-running {
+  animation: simulator-rotor-spin 1.25s linear infinite;
+  transform-origin: center;
+}
+
+.simulator-rotor-starting {
+  animation: simulator-rotor-ignite 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  transform-origin: center;
+}
+
+.simulator-rotor-stopping {
+  animation: simulator-rotor-shutdown 1.1s cubic-bezier(0.45, 0, 0.8, 0.5) forwards;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .device-running-pulse,
+  .ac-atmosphere-active,
+  .ac-field-stream,
+  .ac-flow-field-active .ac-field-stream,
+  .ac-vortex-active .ac-vortex-orbit,
+  .ac-vent-louver-moving,
+  .simulator-engine-start,
+  .simulator-engine-stop,
+  .simulator-engine-running::after,
+  .simulator-orbit-running,
+  .simulator-orbit-stopping,
+  .simulator-rotor-running,
+  .simulator-rotor-starting,
+  .simulator-rotor-stopping {
+    animation: none;
+  }
+}

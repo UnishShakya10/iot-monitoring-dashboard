@@ -1,0 +1,94 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  name         String
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  devices      Device[]
+  automations  Automation[]
+}
+
+model Device {
+  id                Int     @id @default(autoincrement())
+  name              String
+  location          String
+  status            String  @default("offline")
+  type              String  @default("sensor")
+  room              String?
+  isOn              Boolean @default(false)
+  brightness        Int?
+  position          Int?
+  value             String?
+  targetTemperature Float?
+  roomTemperature   Float?
+  roomHumidity      Float?
+  mode              String?
+  fanSpeed          String?
+  powerConsumption  Float?
+
+  userId Int?
+  user   User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  telemetry          Telemetry[]
+  automationSources  Automation[]       @relation("AutomationSource")
+  automationActions  AutomationAction[]
+}
+
+model Automation {
+  id                 Int      @id @default(autoincrement())
+  name               String
+  triggerType        String
+  enabled            Boolean  @default(true)
+  scheduleTime       String?
+  timeZone           String?
+  sourceDeviceId     Int?
+  threshold          Float?
+  lastConditionMet   Boolean  @default(false)
+  lastScheduledDate  String?
+  lastTriggeredAt    DateTime?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  userId         Int
+  user           User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sourceDevice   Device?            @relation("AutomationSource", fields: [sourceDeviceId], references: [id], onDelete: Cascade)
+  actions        AutomationAction[]
+
+  @@index([userId])
+}
+
+model AutomationAction {
+  id           Int    @id @default(autoincrement())
+  automationId Int
+  deviceId     Int
+  actionType   String
+  powerState   Boolean?
+  value        Float?
+  stringValue  String?
+
+  automation Automation @relation(fields: [automationId], references: [id], onDelete: Cascade)
+  device     Device     @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@index([deviceId])
+}
+
+model Telemetry {
+  id          Int      @id @default(autoincrement())
+  deviceId    Int
+  temperature Float
+  humidity    Float
+  createdAt   DateTime @default(now())
+
+  device Device @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+}

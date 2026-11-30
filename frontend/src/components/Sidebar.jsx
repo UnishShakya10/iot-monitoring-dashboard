@@ -1,3 +1,4 @@
+
 import { NavLink } from 'react-router-dom'
 import {
   LayoutDashboard,
@@ -7,11 +8,13 @@ import {
   X,
   ChevronsLeft,
   Activity,
+  Play,
 } from 'lucide-react'
 
 const links = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/devices', label: 'Devices', icon: Cpu },
+  { to: '/simulator', label: 'Simulator', icon: Play },
   { to: '/gateway', label: 'Gateway', icon: Router },
   { to: '/settings', label: 'Settings', icon: Settings },
 ]

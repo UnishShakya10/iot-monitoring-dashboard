@@ -1,6 +1,6 @@
 
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import {
   Eye,
   EyeOff,
@@ -10,16 +10,24 @@ import {
   UserRound,
   CheckCircle2,
 } from 'lucide-react'
+import { useAuth } from '../context/AuthContext'
 
 function Signup() {
+  const { signup } = useAuth()
+  const navigate = useNavigate()
+
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [message, setMessage] = useState('')
+  const [loading, setLoading] = useState(false)
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault()
+    setMessage('')
 
     const form = e.currentTarget
+    const name = form.name.value.trim()
+    const email = form.email.value.trim()
     const password = form.password.value
     const confirmPassword = form.confirmPassword.value
 
@@ -28,33 +36,40 @@ function Signup() {
       return
     }
 
-    setMessage('Form validated successfully. Backend registration is not connected yet.')
+    setLoading(true)
+
+    const result = await signup(name, email, password)
+
+    setLoading(false)
+
+    if (!result.success) {
+      setMessage(result.message)
+      return
+    }
+
+    navigate('/', { replace: true })
   }
 
   return (
-    <main className="min-h-screen bg-navy text-white flex items-center justify-center px-4 py-8 sm:px-6">
-      <div className="w-full max-w-5xl grid lg:grid-cols-2 bg-panel border border-line rounded-2xl overflow-hidden">
-
-        {/* Left section */}
-        <section className="hidden lg:flex flex-col justify-between bg-gradient-to-br from-blue-700 via-blue-800 to-slate-900 p-10 xl:p-12">
+    <main className="flex min-h-screen items-center justify-center bg-navy px-4 py-8 text-white sm:px-6">
+      <div className="grid w-full max-w-5xl overflow-hidden rounded-2xl border border-line bg-panel lg:grid-cols-2">
+        <section className="hidden flex-col justify-between bg-gradient-to-br from-blue-700 via-blue-800 to-slate-900 p-10 xl:p-12 lg:flex">
           <div className="flex items-center gap-3">
-            <div className="bg-white/15 p-2.5 rounded-lg">
+            <div className="rounded-lg bg-white/15 p-2.5">
               <House size={25} />
             </div>
             <span className="text-3xl font-bold">Hilton</span>
           </div>
 
           <div className="my-12">
-            <p className="text-blue-200 text-sm font-semibold tracking-widest mb-4">
+            <p className="mb-4 text-sm font-semibold tracking-widest text-blue-200">
               SMART HOME MONITORING
             </p>
-
-            <h1 className="text-4xl xl:text-5xl font-semibold leading-tight mb-6">
+            <h1 className="mb-6 text-4xl font-semibold leading-tight xl:text-5xl">
               A smarter home
               <span className="block text-blue-200">starts with you.</span>
             </h1>
-
-            <p className="text-blue-100/80 text-base leading-7 max-w-sm">
+            <p className="max-w-sm text-base leading-7 text-blue-100/80">
               Create your account and bring all your connected devices,
               home conditions, and monitoring tools together in one place.
             </p>
@@ -66,20 +81,17 @@ function Signup() {
           </div>
         </section>
 
-        {/* Right section */}
         <section className="p-6 sm:p-9 lg:p-10">
-          <div className="lg:hidden flex items-center gap-2 mb-8">
+          <div className="mb-8 flex items-center gap-2 lg:hidden">
             <House className="text-blue-400" size={26} />
             <span className="text-2xl font-bold">Hilton</span>
           </div>
 
           <div className="mb-7">
-            <p className="text-blue-400 text-sm font-semibold tracking-wider mb-2">
+            <p className="mb-2 text-sm font-semibold tracking-wider text-blue-400">
               GET STARTED
             </p>
-            <h2 className="text-3xl font-semibold mb-2">
-              Create an account
-            </h2>
+            <h2 className="mb-2 text-3xl font-semibold">Create an account</h2>
             <p className="text-base text-gray-400">
               Enter your details to get started.
             </p>
@@ -87,7 +99,7 @@ function Signup() {
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
-              <label htmlFor="name" className="block text-sm text-gray-300 mb-2">
+              <label htmlFor="name" className="mb-2 block text-sm text-gray-300">
                 Full name
               </label>
               <div className="relative">
@@ -99,13 +111,13 @@ function Signup() {
                   placeholder="Enter your full name"
                   autoComplete="name"
                   required
-                  className="w-full bg-card border border-line rounded-lg py-3.5 pl-11 pr-4 text-base outline-none focus:border-blue-500 transition-colors"
+                  className="w-full rounded-lg border border-line bg-card py-3.5 pl-11 pr-4 text-base outline-none transition-colors focus:border-blue-500"
                 />
               </div>
             </div>
 
             <div>
-              <label htmlFor="email" className="block text-sm text-gray-300 mb-2">
+              <label htmlFor="email" className="mb-2 block text-sm text-gray-300">
                 Email address
               </label>
               <div className="relative">
@@ -117,13 +129,13 @@ function Signup() {
                   placeholder="you@example.com"
                   autoComplete="email"
                   required
-                  className="w-full bg-card border border-line rounded-lg py-3.5 pl-11 pr-4 text-base outline-none focus:border-blue-500 transition-colors"
+                  className="w-full rounded-lg border border-line bg-card py-3.5 pl-11 pr-4 text-base outline-none transition-colors focus:border-blue-500"
                 />
               </div>
             </div>
 
             <div>
-              <label htmlFor="password" className="block text-sm text-gray-300 mb-2">
+              <label htmlFor="password" className="mb-2 block text-sm text-gray-300">
                 Password
               </label>
               <div className="relative">
@@ -136,7 +148,7 @@ function Signup() {
                   autoComplete="new-password"
                   minLength={8}
                   required
-                  className="w-full bg-card border border-line rounded-lg py-3.5 pl-11 pr-12 text-base outline-none focus:border-blue-500 transition-colors"
+                  className="w-full rounded-lg border border-line bg-card py-3.5 pl-11 pr-12 text-base outline-none transition-colors focus:border-blue-500"
                 />
                 <button
                   type="button"
@@ -150,7 +162,7 @@ function Signup() {
             </div>
 
             <div>
-              <label htmlFor="confirmPassword" className="block text-sm text-gray-300 mb-2">
+              <label htmlFor="confirmPassword" className="mb-2 block text-sm text-gray-300">
                 Confirm password
               </label>
               <div className="relative">
@@ -163,7 +175,7 @@ function Signup() {
                   autoComplete="new-password"
                   minLength={8}
                   required
-                  className="w-full bg-card border border-line rounded-lg py-3.5 pl-11 pr-12 text-base outline-none focus:border-blue-500 transition-colors"
+                  className="w-full rounded-lg border border-line bg-card py-3.5 pl-11 pr-12 text-base outline-none transition-colors focus:border-blue-500"
                 />
                 <button
                   type="button"
@@ -178,21 +190,22 @@ function Signup() {
 
             <button
               type="submit"
-              className="w-full bg-blue-600 hover:bg-blue-500 transition-colors rounded-lg py-3.5 font-semibold text-base"
+              disabled={loading}
+              className="w-full rounded-lg bg-blue-600 py-3.5 text-base font-semibold transition-colors hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              Create account
+              {loading ? 'Creating account...' : 'Create account'}
             </button>
           </form>
 
           {message && (
-            <p role="status" className="text-sm text-blue-400 mt-4 leading-6">
+            <p role="alert" className="mt-4 text-sm leading-6 text-red-400">
               {message}
             </p>
           )}
 
-          <p className="text-sm text-gray-400 text-center mt-7">
+          <p className="mt-7 text-center text-sm text-gray-400">
             Already have an account?{' '}
-            <Link to="/login" className="text-blue-400 hover:text-blue-300 font-medium">
+            <Link to="/login" className="font-medium text-blue-400 hover:text-blue-300">
               Login
             </Link>
           </p>

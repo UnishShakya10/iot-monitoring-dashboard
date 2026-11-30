@@ -1,29 +1,43 @@
-import { Controller, Post, Body, Get, Param } from '@nestjs/common';
+
+import {
+  Controller,
+  Get,
+  Param,
+  UseGuards,
+  ParseIntPipe,
+} from '@nestjs/common';
+
 import { TelemetryService } from './telemetry.service.js';
+import { AuthGuard } from '../auth/auth.guard.js';
+import { CurrentUser } from '../auth/current-user.decorator.js';
+
+interface AuthenticatedUser {
+  sub: number;
+  email: string;
+}
 
 @Controller('telemetry')
+@UseGuards(AuthGuard)
 export class TelemetryController {
   constructor(private telemetryService: TelemetryService) {}
 
-  @Post()
-  createTelemetry(
-    @Body()
-    body: {
-      deviceId: number;
-      temperature: number;
-      humidity: number;
-    },
-  ) {
-    return this.telemetryService.createTelemetry(body);
-  }
-
+  // Get all telemetry belonging to the logged-in user
   @Get()
-  getTelemetry() {
-    return this.telemetryService.getTelemetry();
+  getTelemetry(
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.telemetryService.getTelemetry(user.sub);
   }
 
+  // Get telemetry for one of the user's devices
   @Get('device/:deviceId')
-  getTelemetryByDevice(@Param('deviceId') deviceId: string) {
-    return this.telemetryService.getTelemetryByDevice(Number(deviceId));
+  getTelemetryByDevice(
+    @Param('deviceId', ParseIntPipe) deviceId: number,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.telemetryService.getTelemetryByDevice(
+      deviceId,
+      user.sub,
+    );
   }
 }

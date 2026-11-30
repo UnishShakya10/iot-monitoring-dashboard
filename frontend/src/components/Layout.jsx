@@ -6,6 +6,7 @@ import Sidebar from './Sidebar'
 const titles = {
   '/': 'Dashboard',
   '/devices': 'Devices',
+  '/simulator': 'Device Simulator',
   '/gateway': 'Gateway',
   '/settings': 'Settings',
 }

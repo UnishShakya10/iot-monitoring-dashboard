@@ -21,3 +21,12 @@ Thumbs.db
 **/.agents/
 **/.claude/
 **/.windsurf/
+
+# Local diagnostic logs
+backend/startup-log.txt
+
+# Local diagnostic logs
+backend/startup-log.txt
+
+# Local diagnostic logs
+backend/startup-log.txt

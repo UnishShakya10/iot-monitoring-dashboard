@@ -4,6 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { JobsService } from '../jobs/jobs.service.js';
 
 export interface Device {
   id: number;
@@ -11,6 +12,7 @@ export interface Device {
   location: string;
   status: string;
   type: string;
+  monitored?: boolean;
   room: string | null;
   isOn: boolean;
   brightness: number | null;
@@ -26,23 +28,23 @@ export interface Device {
 
 @Injectable()
 export class DevicesService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private jobsService: JobsService,
+  ) {}
 
-  // Get devices belonging to a specific user
   getDevices(userId: number): Promise<Device[]> {
     return this.prisma.device.findMany({
       where: { userId },
     });
   }
 
-  // Get one device belonging to a specific user
   getDevice(id: number, userId: number): Promise<Device | null> {
     return this.prisma.device.findFirst({
       where: { id, userId },
     });
   }
 
-  // Create a device for a specific user
   createDevice(data: Omit<Device, 'id'>, userId: number): Promise<Device> {
     return this.prisma.device.create({
       data: {
@@ -50,6 +52,7 @@ export class DevicesService {
         location: data.location,
         status: data.status,
         type: data.type,
+        monitored: data.monitored ?? false,
         room: data.room,
         isOn: data.isOn,
         brightness: data.brightness,
@@ -66,7 +69,6 @@ export class DevicesService {
     });
   }
 
-  // Delete a device belonging to a specific user
   async deleteDevice(id: number, userId: number): Promise<Device> {
     const device = await this.prisma.device.findFirst({
       where: { id, userId },
@@ -83,32 +85,58 @@ export class DevicesService {
     return device;
   }
 
-  // Update a device belonging to a specific user
   async updateDevice(
     id: number,
     userId: number,
     data: Partial<Omit<Device, 'id'>>,
   ): Promise<Device> {
-    const result = await this.prisma.device.updateMany({
+    const existingDevice = await this.prisma.device.findFirst({
       where: { id, userId },
-      data,
     });
 
-    if (result.count === 0) {
+    if (!existingDevice) {
       throw new NotFoundException('Device not found.');
     }
 
-    return this.prisma.device.findFirstOrThrow({
+    const isGoingOffline =
+      existingDevice.status !== 'offline' &&
+      data.status === 'offline';
+
+    await this.prisma.device.updateMany({
+      where: { id, userId },
+      data: {
+        ...data,
+        ...(isGoingOffline ? { offlineAlertPending: true } : {}),
+      },
+    });
+
+    const updatedDevice = await this.prisma.device.findFirstOrThrow({
       where: { id, userId },
     });
+
+    if (isGoingOffline) {
+      try {
+        await this.jobsService.addDeviceOfflineAlert(
+          updatedDevice.id,
+          updatedDevice.name,
+        );
+      } catch (error) {
+        await this.prisma.device.updateMany({
+          where: { id, userId },
+          data: { offlineAlertPending: false },
+        });
+
+        throw error;
+      }
+    }
+
+    return updatedDevice;
   }
 
-  // INTERNAL: Get all devices for the background simulator
   getAllDevicesForSimulator(): Promise<Device[]> {
     return this.prisma.device.findMany();
   }
 
-  // INTERNAL: Update a device for the background simulator
   updateDeviceForSimulator(
     id: number,
     data: Partial<Omit<Device, 'id'>>,

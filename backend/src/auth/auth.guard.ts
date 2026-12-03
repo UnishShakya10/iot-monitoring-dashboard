@@ -36,14 +36,22 @@ export class AuthGuard implements CanActivate {
     try {
       const payload = await this.jwtService.verifyAsync<JwtPayload>(token);
 
-      if (!Number.isInteger(payload.sub) || payload.sub <= 0) {
+      if (
+        !payload ||
+        !Number.isInteger(payload.sub) ||
+        payload.sub <= 0 ||
+        typeof payload.email !== 'string' ||
+        !payload.email.trim()
+      ) {
         throw new UnauthorizedException('Invalid authentication token.');
       }
 
       request.user = payload;
       return true;
     } catch {
-      throw new UnauthorizedException('Invalid or expired authentication token.');
+      throw new UnauthorizedException(
+        'Invalid or expired authentication token.',
+      );
     }
   }
 }

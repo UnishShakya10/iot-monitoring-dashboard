@@ -5,10 +5,12 @@ import {
   UnauthorizedException,
   BadRequestException,
   NotFoundException,
+  InternalServerErrorException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { hash, compare } from 'bcryptjs';
+import { Prisma } from '../../generated/prisma/client.js';
 
 @Injectable()
 export class AuthService {
@@ -50,20 +52,33 @@ export class AuthService {
 
     const passwordHash = await hash(password, 12);
 
-    const user = await this.prisma.user.create({
-      data: {
-        name: name.trim(),
-        email: normalizedEmail,
-        passwordHash,
-      },
-      select: {
-        id: true,
-        name: true,
-        email: true,
-      },
-    });
+    try {
+      const user = await this.prisma.user.create({
+        data: {
+          name: name.trim(),
+          email: normalizedEmail,
+          passwordHash,
+        },
+        select: {
+          id: true,
+          name: true,
+          email: true,
+        },
+      });
 
-    return this.createAuthResponse(user);
+      return this.createAuthResponse(user);
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2002'
+      ) {
+        throw new ConflictException(
+          'An account with this email already exists.',
+        );
+      }
+
+      throw error;
+    }
   }
 
   // Log in an existing user
@@ -105,6 +120,15 @@ export class AuthService {
       throw new BadRequestException('Please provide a valid email.');
     }
 
+    const userExists = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true },
+    });
+
+    if (!userExists) {
+      throw new NotFoundException('User account not found.');
+    }
+
     const existingUser = await this.prisma.user.findUnique({
       where: { email: normalizedEmail },
     });
@@ -115,23 +139,41 @@ export class AuthService {
       );
     }
 
-    const user = await this.prisma.user.update({
-      where: { id: userId },
-      data: {
-        name: name.trim(),
-        email: normalizedEmail,
-      },
-      select: {
-        id: true,
-        name: true,
-        email: true,
-      },
-    });
+    try {
+      const user = await this.prisma.user.update({
+        where: { id: userId },
+        data: {
+          name: name.trim(),
+          email: normalizedEmail,
+        },
+        select: {
+          id: true,
+          name: true,
+          email: true,
+        },
+      });
 
-    return {
-      message: 'Profile updated successfully.',
-      user,
-    };
+      return {
+        message: 'Profile updated successfully.',
+        user,
+      };
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError
+      ) {
+        if (error.code === 'P2002') {
+          throw new ConflictException(
+            'This email address is already in use.',
+          );
+        }
+
+        if (error.code === 'P2025') {
+          throw new NotFoundException('User account not found.');
+        }
+      }
+
+      throw error;
+    }
   }
 
   // Change the logged-in user's password

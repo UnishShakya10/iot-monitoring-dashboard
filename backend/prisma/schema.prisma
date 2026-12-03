@@ -25,6 +25,8 @@ model Device {
   location          String
   status            String  @default("offline")
   type              String  @default("sensor")
+  monitored Boolean @default(false)
+  offlineAlertPending Boolean @default(false)
   room              String?
   isOn              Boolean @default(false)
   brightness        Int?

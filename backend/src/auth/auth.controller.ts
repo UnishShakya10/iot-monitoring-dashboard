@@ -11,6 +11,11 @@ import { AuthService } from './auth.service.js';
 import { AuthGuard } from './auth.guard.js';
 import { CurrentUser } from './current-user.decorator.js';
 
+import { SignupDto } from './dto/signup.dto.js';
+import { LoginDto } from './dto/login.dto.js';
+import { UpdateProfileDto } from './dto/update-profile.dto.js';
+import { ChangePasswordDto } from './dto/change-password.dto.js';
+
 interface AuthenticatedUser {
   sub: number;
   email: string;
@@ -22,14 +27,7 @@ export class AuthController {
 
   // Register
   @Post('signup')
-  signup(
-    @Body()
-    body: {
-      name: string;
-      email: string;
-      password: string;
-    },
-  ) {
+  signup(@Body() body: SignupDto) {
     return this.authService.signup(
       body.name,
       body.email,
@@ -39,14 +37,11 @@ export class AuthController {
 
   // Login
   @Post('login')
-  login(
-    @Body()
-    body: {
-      email: string;
-      password: string;
-    },
-  ) {
-    return this.authService.login(body.email, body.password);
+  login(@Body() body: LoginDto) {
+    return this.authService.login(
+      body.email,
+      body.password,
+    );
   }
 
   // Update profile
@@ -54,11 +49,7 @@ export class AuthController {
   @UseGuards(AuthGuard)
   updateProfile(
     @CurrentUser() user: AuthenticatedUser,
-    @Body()
-    body: {
-      name: string;
-      email: string;
-    },
+    @Body() body: UpdateProfileDto,
   ) {
     return this.authService.updateProfile(
       user.sub,
@@ -72,11 +63,7 @@ export class AuthController {
   @UseGuards(AuthGuard)
   changePassword(
     @CurrentUser() user: AuthenticatedUser,
-    @Body()
-    body: {
-      currentPassword: string;
-      newPassword: string;
-    },
+    @Body() body: ChangePasswordDto,
   ) {
     return this.authService.changePassword(
       user.sub,
